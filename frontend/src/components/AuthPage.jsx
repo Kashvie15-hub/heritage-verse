@@ -4,11 +4,16 @@ import api from '../api';
 export default function AuthPage({ onAuthed, notify }) {
   const [mode, setMode] = useState('login');
   const [form, setForm] = useState({ name: '', email: '', password: '', confirm: '' });
+  const [errorMsg, setErrorMsg] = useState('');
 
-  const update = (field) => (e) => setForm({ ...form, [field]: e.target.value });
+  const update = (field) => (e) => {
+    setForm({ ...form, [field]: e.target.value });
+    setErrorMsg('');
+  };
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
     try {
       const { data } = await api.post('/auth/login', {
         email: form.email,
@@ -17,18 +22,21 @@ export default function AuthPage({ onAuthed, notify }) {
       localStorage.setItem('token', data.token);
       onAuthed(data.user);
     } catch (err) {
-      notify(err.response?.data?.message || 'Invalid email or password', 'warning');
+      const msg = err.response?.data?.message || 'Invalid email or password';
+      setErrorMsg(msg);
+      notify(msg, 'warning');
     }
   };
 
   const handleSignup = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
     if (form.password.length < 6) {
-      notify('Password must be at least 6 characters.', 'warning');
+      setErrorMsg('Password must be at least 6 characters.');
       return;
     }
     if (form.password !== form.confirm) {
-      notify('Passwords do not match!', 'warning');
+      setErrorMsg('Passwords do not match!');
       return;
     }
     try {
@@ -40,17 +48,24 @@ export default function AuthPage({ onAuthed, notify }) {
       notify('Account created successfully! Please login.', 'success');
       setMode('login');
     } catch (err) {
-      notify(err.response?.data?.message || 'Could not create account', 'warning');
+      const msg = err.response?.data?.message || 'Could not create account';
+      setErrorMsg(msg);
+      notify(msg, 'warning');
     }
   };
 
   return (
-    <section id="auth-page" className="d-flex align-items-center justify-content-center" style={{ minHeight: '80vh' }}>
-      <div className="col-11 col-md-5 col-lg-4">
+    <section id="auth-page" className="w-100 max-w-md mx-auto">
+      <div className="w-100">
         {mode === 'login' ? (
           <form onSubmit={handleLogin} className="p-4 border rounded shadow-sm bg-white">
             <h3 className="text-center mb-1">Member Access</h3>
             <p className="text-center text-muted small">"Unlock the doors to history."</p>
+            {errorMsg && (
+              <div className="alert alert-danger py-2 small text-center" role="alert">
+                {errorMsg}
+              </div>
+            )}
             <div className="mb-3">
               <label className="form-label">Email Address</label>
               <input type="email" className="form-control" required value={form.email} onChange={update('email')} />
@@ -69,6 +84,11 @@ export default function AuthPage({ onAuthed, notify }) {
           <form onSubmit={handleSignup} className="p-4 border rounded shadow-sm bg-white">
             <h3 className="text-center mb-1">New Registration</h3>
             <p className="text-center text-muted small">"Begin your journey through time."</p>
+            {errorMsg && (
+              <div className="alert alert-danger py-2 small text-center" role="alert">
+                {errorMsg}
+              </div>
+            )}
             <div className="mb-3">
               <label className="form-label">Full Name</label>
               <input className="form-control" required value={form.name} onChange={update('name')} />

@@ -70,26 +70,53 @@ export default function App() {
   return (
     <>
       <Toasts toasts={toasts} />
-      <nav className="navbar navbar-dark bg-dark px-3">
-        <span className="navbar-brand">HERITAGE VERSE</span>
-        {user && (
-          <button className="btn btn-outline-light btn-sm" onClick={handleLogout}>Logout</button>
-        )}
+      <nav className="navbar navbar-expand-lg navbar-dark bg-dark px-3 sticky-top">
+        <a className="navbar-brand" href="#">HERITAGE VERSE</a>
+        <button className="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+          <span className="navbar-toggler-icon"></span>
+        </button>
+        <div className="collapse navbar-collapse" id="navbarNav">
+          <ul className="navbar-nav ms-auto align-items-center">
+            {!user ? (
+              <li className="nav-item">
+                <span className="nav-link">Login</span>
+              </li>
+            ) : (
+              <>
+                <li className="nav-item"><a className="nav-link" href="#explore">Explore More</a></li>
+                <li className="nav-item"><a className="nav-link" href="#journal">See Likes</a></li>
+                <li className="nav-item ms-lg-2 mt-2 mt-lg-0">
+                  <button className="btn btn-outline-light btn-sm" onClick={handleLogout}>Logout</button>
+                </li>
+              </>
+            )}
+          </ul>
+        </div>
       </nav>
 
       <main className="container py-4">
         {!user ? (
-          <AuthPage onAuthed={handleAuthed} notify={notify} />
+          <div className="row align-items-center" style={{ minHeight: '80vh' }}>
+            <div className="col-md-6 text-center text-md-start mb-5 mb-md-0">
+              <h1 className="display-4 fw-bold">Welcome to Heritage Verse</h1>
+              <p className="lead mt-3 text-muted">
+                Discover, explore, and record your journey through human history's greatest artifacts and heritage sites. A digital museum and personal journal all in one place.
+              </p>
+            </div>
+            <div className="col-md-6">
+              <AuthPage onAuthed={handleAuthed} notify={notify} />
+            </div>
+          </div>
         ) : (
           <>
-            <section className="text-center mb-5">
+            <section className="text-center mb-5 mt-4">
               <h1>Witness Human History</h1>
               <p className="text-muted fst-italic">
                 "A people without the knowledge of their past history, origin and culture is like a tree without roots."
               </p>
             </section>
 
-            <section className="mb-5">
+            <section className="mb-5 pt-4" id="explore">
               <h2 className="h4 mb-3">Artifacts &amp; Heritage Sites</h2>
               <SearchWiki onAddItem={handleAddItem} />
               <Gallery onAddItem={handleAddItem} />
@@ -97,7 +124,7 @@ export default function App() {
 
             <hr />
 
-            <section>
+            <section className="pt-4" id="journal">
               <h2 className="h4 mb-3">Your Personal Journal</h2>
               <Journal journal={journal} onRemoveItem={handleRemoveItem} />
             </section>
